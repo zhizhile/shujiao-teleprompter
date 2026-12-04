@@ -2,7 +2,7 @@
 
 在手机自带的相机里拍口播。把薯角的稿窗拖到前置镜头旁，眼睛看稿，手还能调曝光、焦距和录像参数。
 
-**[下载最新版 Android 安装包（APK）](https://github.com/zhizhile/shujiao-teleprompter/releases/latest/download/shujiao-teleprompter.apk)** · [更新说明与历史版本](https://github.com/zhizhile/shujiao-teleprompter/releases)
+[手机安装指南（首次使用点这里）](https://zhizhile.github.io/shujiao-teleprompter/install/) · **[下载最新版 Android 安装包（APK）](https://github.com/zhizhile/shujiao-teleprompter/releases/latest/download/shujiao-teleprompter.apk)** · [更新说明与历史版本](https://github.com/zhizhile/shujiao-teleprompter/releases)
 
 适用于 Android 10 及以上。用手机浏览器点上面的下载链接，下载完成后点开 APK，选择「安装」或「更新」。如果手机询问是否允许安装来自此来源的应用，请先确认下载来自本仓库。安装过旧版的用户可以直接覆盖更新。
 
