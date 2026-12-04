@@ -1,0 +1,70 @@
+﻿@font-face {
+  font-family: Shujiao UI;
+  src: url("ui.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Shujiao Script;
+  src: url("script.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --ink: #412e29;
+  --muted: #715d53;
+  --line: #d6c6af;
+  --green: #ac3e38;
+  --paper: #fffdf4;
+}
+body {
+  font-family: "Shujiao UI", "Shujiao Script", "PingFang SC", sans-serif;
+  background-color: #faf6e9;
+  background-image: repeating-linear-gradient(0deg,transparent 0 23px,#e7bc6552 23px 30px),repeating-linear-gradient(90deg,transparent 0 23px,#9ccac94d 23px 30px);
+  padding: 24px 16px;
+}
+.cover,main {width:min(100%,990px);max-width:none;margin:auto}
+.cover {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;justify-content:center;
+  height:clamp(150px,20vw,210px);padding:0 16%;border:2px solid #b0b792;
+  border-radius:17px 22px 14px 19px;background-color:#eaf4ef;
+  background-image:repeating-linear-gradient(45deg,transparent 0 10px,#9acbe08c 10px 17px),repeating-linear-gradient(-45deg,transparent 0 10px,#a5cfe47d 10px 17px);
+  box-shadow:2px 4px 0 #9f876137;
+}
+.cover:after {content:"";z-index:-1;position:absolute;inset:6px;border:2px dashed #5988a0;border-radius:13px}
+.swatch {position:absolute;left:-3%;top:-8%;width:24%;height:120%;transform:rotate(-6deg);border-right:3px dashed #e08b78;background:repeating-linear-gradient(0deg,#fffff500 0 12px,#b6c47588 12px 18px),repeating-linear-gradient(90deg,#fffef1 0 12px,#d1dda3 12px 18px)}
+.paper-label {position:relative;z-index:1;background:#fffbed;border:2px dashed #d59578;border-radius:42% 11% 21% 12% / 9% 16% 13% 20%;padding:15px 32px 18px;transform:rotate(-2deg);text-align:center;box-shadow:3px 4px 0 #fff8e2}
+.paper-label h1 {font-size:clamp(33px,5.6vw,62px);letter-spacing:.04em;margin:0;line-height:1.25;color:#a43c35}
+.paper-label p {font-size:clamp(14px,1.8vw,19px);margin:5px 0 0;font-weight:400}
+.portrait {position:absolute;right:5%;bottom:10%;width:clamp(90px,15vw,150px);aspect-ratio:1;border:5px solid #fffdf7;border-radius:12px;transform:rotate(7deg);box-shadow:1px 3px 4px #56382542;z-index:2}
+.portrait img {width:100%;height:100%;border-radius:8px;object-fit:cover;display:block}
+.portrait:before,.card:before {content:"";position:absolute;top:-10px;left:30%;width:40%;height:17px;background:repeating-linear-gradient(90deg,#edbbb0c9 0 5px,#fff1d5db 5px 10px);transform:rotate(-5deg)}
+.tomato {position:absolute;left:8%;top:46%;width:clamp(40px,5vw,58px);aspect-ratio:1.18;border-radius:47% 48% 58% 54%;background:#e36e61;box-shadow:inset 6px 2px 0 #f49484;transform:rotate(-12deg)}
+.tomato:before {content:"";position:absolute;width:70%;height:44%;top:-15%;left:16%;background:#638959;clip-path:polygon(0 37%,38% 45%,22% 0,55% 37%,75% 0,66% 46%,100% 40%,70% 67%,80% 95%,49% 70%,22% 100%,33% 65%)}
+.star {position:absolute;left:18%;top:15%;color:#d5a549;font-size:30px}
+main {padding:26px 0 0}
+.card {position:relative;border:1px solid #cdbfa8;border-radius:13px 16px 12px 18px;background:var(--paper);box-shadow:2px 4px 0 #b8a7874d}
+.card:before {left:24px;top:-8px;width:57px;height:14px}
+.card:nth-child(2):before {background:repeating-linear-gradient(90deg,#b7d6dfa8 0 5px,#e6f4e3 5px 10px);transform:rotate(4deg)}
+h2 {font-size:23px;color:#764535}
+textarea {background:repeating-linear-gradient(#fffef8 0 calc(1.8em - 1px),#eee8d9 calc(1.8em - 1px) 1.8em);background-origin:content-box;border-color:#d2c7b3;font-size:19px}
+.preview {background:#edf4f4}
+button,a.btn {border-color:#c6b69d;background:#fffdf4}
+button.primary {background:#ab4038;border-color:#9d3a33}
+.actions button.primary:before {background:#fff2d4}
+.meta,output,.toolbar p {font-size:16px}
+output {color:#3d6872}
+.stage,.result {background:#fffaf0}
+.reader {background:rgba(255,253,243,.95);color:#382b27}
+.toolbar {background:#fffaf0f5}
+#sample,#words {font-weight:500}
+@media(max-width:720px) {
+  body {padding:12px 12px 0}
+  .cover {height:132px;justify-content:flex-start;padding:0 88px 0 12px}
+  .paper-label {padding:11px 10px 12px;max-width:100%}
+  .paper-label p {max-width:15em;line-height:1.4}
+  .portrait {right:3%;bottom:14%;width:clamp(68px,20vw,96px)}
+  .tomato {left:auto;right:21%;top:4%;width:27px;z-index:2}
+  .star {display:none}
+  main {padding-top:18px}
+  .grid {gap:17px}
+  .actions {background:#fffaf0f5;border-top:1px dashed #c4ad91}
+}
