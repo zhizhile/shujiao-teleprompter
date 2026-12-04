@@ -69,15 +69,21 @@ public class CueActivity extends Activity {
         slider(body,"底板不透明度","opacity",35,100,87);
         widthBar=slider(body,"窗口宽度（屏宽百分比）","width",48,96,80);
         heightBar=slider(body,"窗口高度（dp）","height",100,380,210);
+        Button film=new Button(this);film.setText("直接拍口播");film.setTypeface(type);
+        film.setTextColor(-1);film.setBackgroundTintList(ColorStateList.valueOf(0xffa84338));
+        body.addView(film,3);film.setOnClickListener(v->{
+            if(!saveScript())return;
+            stopService(new Intent(this,PromptService.class));
+            startActivity(new Intent(this,FilmActivity.class));
+        });
         launch = new Button(this); launch.setText("开启悬浮提词"); launch.setTypeface(type);
-        launch.setTextColor(-1); launch.setBackgroundTintList(ColorStateList.valueOf(0xffa84338));
         body.addView(launch); launch.setOnClickListener(v -> activate());
         Button camera = new Button(this); camera.setText("打开系统相机"); camera.setTypeface(type);
         camera.setOnClickListener(v -> {
             try { startActivity(new Intent(MediaStore.INTENT_ACTION_VIDEO_CAMERA)); }
             catch (ActivityNotFoundException e) { note.setText("请回到桌面，点开手机自带的相机。"); }
         }); body.addView(camera);
-        note = text("切到系统相机后，按住「移动」拖位置，拉右下角改宽高。",16);
+        note = text("用自带相机拍摄时，先开启悬浮提词，再打开系统相机。",16);
         body.addView(note); body.setFocusableInTouchMode(true); body.requestFocus();
     }
     SeekBar slider(LinearLayout body,String title,String key,int min,int max,int initial) {
@@ -94,10 +100,14 @@ public class CueActivity extends Activity {
         });
         return bar;
     }
-    void activate() {
+    boolean saveScript() {
         String script = draft.getText().toString().trim();
-        if(script.isEmpty()){ draft.setError("请先写下口播稿"); return; }
+        if(script.isEmpty()){ draft.setError("请先写下口播稿"); return false; }
         prefs.edit().putString("draft",script).apply();
+        return true;
+    }
+    void activate() {
+        if(!saveScript())return;
         if(!Settings.canDrawOverlays(this)) {
             awaitingPermission=true;
             try { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))); }
