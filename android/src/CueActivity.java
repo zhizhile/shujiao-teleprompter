@@ -16,6 +16,7 @@ public class CueActivity extends Activity {
     EditText draft;
     TextView note;
     PromptPreview preview;
+    SeekBar widthBar,heightBar;
     Button launch;
     Typeface type;
     boolean awaitingPermission;
@@ -38,9 +39,11 @@ public class CueActivity extends Activity {
         scroll.addView(body);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(1);
-        preview = new PromptPreview(this,type,prefs);
+        preview = new PromptPreview(this,type,prefs,(width,height)->{
+            widthBar.setProgress(width-48);heightBar.setProgress(height-100);
+        });
         int screenHeight = getResources().getDisplayMetrics().heightPixels;
-        page.addView(preview,new LinearLayout.LayoutParams(-1,Math.min(dp(170),screenHeight/4)));
+        page.addView(preview,new LinearLayout.LayoutParams(-1,Math.min(dp(240),screenHeight/3)));
         page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(page);
         LinearLayout header = new LinearLayout(this);
@@ -61,7 +64,8 @@ public class CueActivity extends Activity {
         slider(body,"文字大小","size",18,56,30);
         slider(body,"滚动速度","speed",6,100,28);
         slider(body,"底板不透明度","opacity",35,100,87);
-        slider(body,"窗口宽度（屏宽百分比）","width",48,96,80);
+        widthBar=slider(body,"窗口宽度（屏宽百分比）","width",48,96,80);
+        heightBar=slider(body,"窗口高度（dp）","height",100,380,210);
         launch = new Button(this); launch.setText("开启悬浮提词"); launch.setTypeface(type);
         launch.setTextColor(-1); launch.setBackgroundTintList(ColorStateList.valueOf(0xffa84338));
         body.addView(launch); launch.setOnClickListener(v -> activate());
@@ -70,10 +74,10 @@ public class CueActivity extends Activity {
             try { startActivity(new Intent(MediaStore.INTENT_ACTION_VIDEO_CAMERA)); }
             catch (ActivityNotFoundException e) { note.setText("请回到桌面，点开手机自带的相机。"); }
         }); body.addView(camera);
-        note = text("先开启悬浮提词，再去系统相机调参数、录像。拖动稿窗标题可挪位置。",16);
+        note = text("切到系统相机后，按住「移动」拖位置，拉右下角改宽高。",16);
         body.addView(note); body.setFocusableInTouchMode(true); body.requestFocus();
     }
-    void slider(LinearLayout body,String title,String key,int min,int max,int initial) {
+    SeekBar slider(LinearLayout body,String title,String key,int min,int max,int initial) {
         int value = Math.max(min,Math.min(max,prefs.getInt(key,initial)));
         TextView label = text(title+"  "+value,17); body.addView(label);
         SeekBar bar = new SeekBar(this); bar.setMax(max-min); bar.setProgress(value-min); body.addView(bar);
@@ -85,6 +89,7 @@ public class CueActivity extends Activity {
             }
             public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}
         });
+        return bar;
     }
     void activate() {
         String script = draft.getText().toString().trim();
@@ -101,6 +106,8 @@ public class CueActivity extends Activity {
     }
     protected void onResume(){
         super.onResume();
+        widthBar.setProgress(prefs.getInt("width",80)-48);
+        heightBar.setProgress(prefs.getInt("height",210)-100);
         preview.setActive(true);
         if(awaitingPermission){awaitingPermission=false;if(Settings.canDrawOverlays(this))activate();
             else note.setText("请为「薯角提词器」允许悬浮窗权限，再点开启。");}

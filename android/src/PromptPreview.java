@@ -12,6 +12,8 @@ import android.widget.*;
 /** A local sample of the floating reader. It needs no system overlay permission. */
 final class PromptPreview extends FrameLayout {
     private final ScrollView reader;
+    interface OnResize {void change(int percent,int heightDp);}
+    private final FrameLayout window;
     private final TextView words;
     private final TextView toggle;
     private final SharedPreferences prefs;
@@ -21,7 +23,7 @@ final class PromptPreview extends FrameLayout {
     private float fraction;
     private String script = "";
 
-    PromptPreview(Context context, Typeface font, SharedPreferences prefs) {
+    PromptPreview(Context context, Typeface font, SharedPreferences prefs, OnResize onResize) {
         super(context);
         this.prefs = prefs;
         setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
@@ -37,10 +39,21 @@ final class PromptPreview extends FrameLayout {
         words.setTextColor(0xff382c28);
         words.setPadding(dp(10),dp(4),dp(8),dp(4));
         reader.addView(words);
-        LayoutParams window = new LayoutParams(-1,-1,Gravity.CENTER_HORIZONTAL);
-        window.topMargin = dp(32);
-        window.bottomMargin = dp(6);
-        addView(reader,window);
+        window=new FrameLayout(context);
+        window.addView(reader,new LayoutParams(-1,-1));
+        ResizeGrip grip=new ResizeGrip(context,new ResizeGrip.Drag(){
+            int startWidth,startHeight;
+            public void begin(){startWidth=window.getWidth();startHeight=window.getHeight();}
+            public void move(float dx,float dy){
+                int w=Math.round((startWidth+dx)*100f/Math.max(1,getWidth()));
+                int h=Math.round((startHeight+dy)*380f/Math.max(1,getHeight()-dp(36)));
+                onResize.change(ResizeGrip.limit(w,48,96),ResizeGrip.limit(h,100,380));
+            }
+            public void end(){}
+        });
+        window.addView(grip,new LayoutParams(dp(42),dp(42),Gravity.RIGHT|Gravity.BOTTOM));
+        LayoutParams area=new LayoutParams(-1,dp(100),Gravity.LEFT|Gravity.TOP);
+        area.topMargin=dp(32);addView(window,area);
         toggle = new TextView(context);
         toggle.setTypeface(font);
         toggle.setTextSize(16);
@@ -60,17 +73,14 @@ final class PromptPreview extends FrameLayout {
         bg.setStroke(dp(1),0xffb99473);
         bg.setColor(((255*prefs.getInt("opacity",87)/100)<<24)|0xfff8e9);
         reader.setBackground(bg);
-        resize(getWidth());
+        requestLayout();
     }
-    private void resize(int w){
-        if(w<=0)return;
-        LayoutParams lp=(LayoutParams)reader.getLayoutParams();
-        int width=Math.min(w,Math.max(dp(190),w*prefs.getInt("width",80)/100));
-        if(lp.width!=width){lp.width=width;reader.setLayoutParams(lp);}
-    }
-    @Override protected void onSizeChanged(int w,int h,int ow,int oh){
-        super.onSizeChanged(w,h,ow,oh);
-        resize(w);
+    @Override protected void onMeasure(int widthSpec,int heightSpec){
+        int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);
+        LayoutParams lp=(LayoutParams)window.getLayoutParams();
+        lp.width=Math.min(w,Math.max(dp(150),w*prefs.getInt("width",80)/100));
+        lp.height=Math.max(1,(h-dp(36))*prefs.getInt("height",210)/380);
+        super.onMeasure(widthSpec,heightSpec);
     }
     void setScript(String input){
         String next=input.trim();

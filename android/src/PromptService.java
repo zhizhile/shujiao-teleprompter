@@ -16,6 +16,8 @@ public class PromptService extends Service {
     WindowManager.LayoutParams layout;
     LinearLayout panel,bar;
     ScrollView reader;
+    FrameLayout readingArea;
+    int widthPercent,heightDp;
     TextView words,title,play,fold,close;
     SharedPreferences prefs;
     Typeface font;
@@ -49,11 +51,26 @@ public class PromptService extends Service {
     }
     void showPanel(){
         collapsed=false;
+        widthPercent=prefs.getInt("width",80);heightDp=prefs.getInt("height",210);
         panel=new LinearLayout(this);panel.setOrientation(1);
         bar=new LinearLayout(this);panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
-        title=control("薯角 ⠿");play=control("滚动");fold=control("收起");close=control("关闭");
+        title=control("移动 ⠿");play=control("滚动");fold=control("收起");close=control("关闭");
         for(TextView c:new TextView[]{title,play,fold,close})bar.addView(c,new LinearLayout.LayoutParams(0,-1,1));
-        reader=new ScrollView(this); panel.addView(reader,new LinearLayout.LayoutParams(-1,0,1));
+        readingArea=new FrameLayout(this); panel.addView(readingArea,new LinearLayout.LayoutParams(-1,0,1));
+        reader=new ScrollView(this);readingArea.addView(reader,new FrameLayout.LayoutParams(-1,-1));
+        ResizeGrip grip=new ResizeGrip(this,new ResizeGrip.Drag(){
+            int initialWidth,initialHeight;
+            public void begin(){initialWidth=layout.width;initialHeight=layout.height;}
+            public void move(float dx,float dy){
+                android.util.DisplayMetrics m=getResources().getDisplayMetrics();
+                widthPercent=ResizeGrip.limit(Math.round((initialWidth+dx)*100f/m.widthPixels),48,96);
+                heightDp=ResizeGrip.limit(Math.round((initialHeight+dy)/m.density),100,380);
+                sizePanel();wm.updateViewLayout(panel,layout);
+            }
+            public void end(){prefs.edit().putInt("width",widthPercent).putInt("height",heightDp)
+                .putInt("windowX",layout.x).putInt("windowY",layout.y).apply();}
+        });
+        readingArea.addView(grip,new FrameLayout.LayoutParams(dp(42),dp(42),Gravity.RIGHT|Gravity.BOTTOM));
         words=control(""); words.setGravity(Gravity.START);words.setTextColor(0xff382c28);
         words.setTextSize(prefs.getInt("size",30));words.setPadding(dp(10),0,dp(8),dp(30));words.setText(prefs.getString("draft",""));reader.addView(words);
         layout=new WindowManager.LayoutParams(1,1,WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -85,13 +102,13 @@ public class PromptService extends Service {
         if(!collapsed){pause();expandedX=layout.x;expandedY=layout.y;}
         else {layout.x=expandedX;layout.y=expandedY;}
         collapsed=!collapsed;int vis=collapsed?View.GONE:View.VISIBLE;
-        for(View c:new View[]{play,fold,close,reader})c.setVisibility(vis);
-        title.setText(collapsed?"薯":"薯角 ⠿");sizePanel();wm.updateViewLayout(panel,layout);
+        for(View c:new View[]{play,fold,close,readingArea})c.setVisibility(vis);
+        title.setText(collapsed?"薯":"移动 ⠿");sizePanel();wm.updateViewLayout(panel,layout);
     }
     void sizePanel(){
         android.util.DisplayMetrics m=getResources().getDisplayMetrics();
-        layout.width=collapsed?dp(48):Math.min(m.widthPixels,Math.max(dp(190),m.widthPixels*prefs.getInt("width",80)/100));
-        layout.height=collapsed?dp(46):Math.min(dp(210),m.heightPixels*38/100);
+        layout.width=collapsed?dp(48):Math.min(m.widthPixels,Math.max(dp(150),m.widthPixels*widthPercent/100));
+        layout.height=collapsed?dp(46):Math.min(dp(heightDp),m.heightPixels-dp(50));
         GradientDrawable bg=new GradientDrawable();int alpha=collapsed?255:255*prefs.getInt("opacity",87)/100;
         bg.setColor((alpha<<24)|0xfff8e9);bg.setCornerRadius(dp(collapsed?24:14));bg.setStroke(dp(1),0xffb99473);panel.setBackground(bg);
         clamp();
