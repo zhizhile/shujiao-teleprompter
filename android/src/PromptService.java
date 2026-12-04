@@ -14,7 +14,12 @@ import android.widget.*;
 public class PromptService extends Service {
     WindowManager wm;
     WindowManager.LayoutParams layout;
-    LinearLayout panel,bar;
+    LinearLayout panel,bar,speedBar;
+    SeekBar speedSlider;
+    TextView speedValue;
+    final SharedPreferences.OnSharedPreferenceChangeListener speedChanged=(store,key)->{
+        if ("speed".equals(key) && speedSlider!=null) syncSpeed();
+    };
     ScrollView reader;
     FrameLayout readingArea;
     int widthPercent,heightDp;
@@ -31,6 +36,7 @@ public class PromptService extends Service {
     public void onCreate(){
         super.onCreate(); wm=getSystemService(WindowManager.class);
         prefs=getSharedPreferences("cue",MODE_PRIVATE);font=Typeface.createFromAsset(getAssets(),"cue.ttf");
+        prefs.registerOnSharedPreferenceChangeListener(speedChanged);
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(channel,"悬浮提词",NotificationManager.IMPORTANCE_LOW));
     }
     public int onStartCommand(Intent intent,int flags,int startId){
@@ -55,7 +61,13 @@ public class PromptService extends Service {
         panel=new LinearLayout(this);panel.setOrientation(1);
         bar=new LinearLayout(this);panel.addView(bar,new LinearLayout.LayoutParams(-1,dp(44)));
         title=control("移动 ⠿");play=control("滚动");fold=control("收起");close=control("关闭");
-        for(TextView c:new TextView[]{title,play,fold,close})bar.addView(c,new LinearLayout.LayoutParams(0,-1,1));
+        TextView speed=control("调速");
+        for(TextView c:new TextView[]{title,play,speed,fold,close}){
+            c.setSingleLine(true);c.setTextSize(14);
+            bar.addView(c,new LinearLayout.LayoutParams(0,-1,1));
+        }
+        addSpeedBar();
+        speed.setOnClickListener(v->showSpeedControls(true));
         readingArea=new FrameLayout(this); panel.addView(readingArea,new LinearLayout.LayoutParams(-1,0,1));
         reader=new ScrollView(this);readingArea.addView(reader,new FrameLayout.LayoutParams(-1,-1));
         ResizeGrip grip=new ResizeGrip(this,new ResizeGrip.Drag(){
@@ -98,11 +110,44 @@ public class PromptService extends Service {
         fold.setOnClickListener(v->toggleFold());close.setOnClickListener(v->stopSelf());
         play.setOnClickListener(v->{if(running)pause();else {if(!reader.canScrollVertically(1))reader.scrollTo(0,0);last=SystemClock.elapsedRealtime();fraction=0;running=true;play.setText("暂停");panel.postOnAnimation(tick);}});
     }
+    void addSpeedBar(){
+        speedBar=new LinearLayout(this);speedBar.setGravity(Gravity.CENTER_VERTICAL);
+        panel.addView(speedBar,new LinearLayout.LayoutParams(-1,dp(44)));
+        speedBar.setVisibility(View.GONE);
+        TextView slower=control("−"), faster=control("＋"), done=control("完成");
+        slower.setContentDescription("减慢滚动");faster.setContentDescription("加快滚动");
+        speedValue=control("");speedValue.setTextSize(13);
+        speedBar.addView(slower,dp(27),-1);
+        speedSlider=new SeekBar(this);speedSlider.setMax(94);speedSlider.setContentDescription("滚动速度");
+        speedSlider.setPadding(dp(6),0,dp(6),0);
+        speedBar.addView(speedSlider,new LinearLayout.LayoutParams(0,-1,1));
+        speedBar.addView(faster,dp(27),-1);speedBar.addView(speedValue,dp(28),-1);
+        speedBar.addView(done,dp(36),-1);
+        speedSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(SeekBar bar,int progress,boolean user){if(user)setSpeed(progress+6);}
+            public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}
+        });
+        slower.setOnClickListener(v->setSpeed(prefs.getInt("speed",28)-4));
+        faster.setOnClickListener(v->setSpeed(prefs.getInt("speed",28)+4));
+        done.setOnClickListener(v->showSpeedControls(false));
+        syncSpeed();
+    }
+    void syncSpeed(){
+        int value=prefs.getInt("speed",28);
+        speedSlider.setProgress(value-6);
+        speedValue.setText(String.valueOf(value));
+    }
+    void setSpeed(int value){prefs.edit().putInt("speed",ResizeGrip.limit(value,6,100)).apply();}
+    void showSpeedControls(boolean show){
+        bar.setVisibility(show?View.GONE:View.VISIBLE);
+        speedBar.setVisibility(show?View.VISIBLE:View.GONE);
+    }
     void toggleFold(){
         if(!collapsed){pause();expandedX=layout.x;expandedY=layout.y;}
         else {layout.x=expandedX;layout.y=expandedY;}
         collapsed=!collapsed;int vis=collapsed?View.GONE:View.VISIBLE;
-        for(View c:new View[]{play,fold,close,readingArea})c.setVisibility(vis);
+        for(int i=1;i<bar.getChildCount();i++)bar.getChildAt(i).setVisibility(vis);
+        readingArea.setVisibility(vis);
         title.setText(collapsed?"薯":"移动 ⠿");sizePanel();wm.updateViewLayout(panel,layout);
     }
     void sizePanel(){
@@ -124,5 +169,5 @@ public class PromptService extends Service {
     }};
     void pause(){running=false;if(panel!=null)panel.removeCallbacks(tick);if(play!=null)play.setText("滚动");}
     void removePanel(){pause();if(attached){wm.removeViewImmediate(panel);attached=false;}}
-    public void onDestroy(){removePanel();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+    public void onDestroy(){prefs.unregisterOnSharedPreferenceChangeListener(speedChanged);removePanel();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
 }

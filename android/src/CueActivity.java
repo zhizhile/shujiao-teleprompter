@@ -16,7 +16,10 @@ public class CueActivity extends Activity {
     EditText draft;
     TextView note;
     PromptPreview preview;
-    SeekBar widthBar,heightBar;
+    SeekBar widthBar,heightBar,speedBar;
+    final SharedPreferences.OnSharedPreferenceChangeListener speedChanged=(store,key)->{
+        if("speed".equals(key))speedBar.setProgress(store.getInt("speed",28)-6);
+    };
     Button launch;
     Typeface type;
     boolean awaitingPermission;
@@ -62,7 +65,7 @@ public class CueActivity extends Activity {
             public void afterTextChanged(android.text.Editable e){}
         });
         slider(body,"文字大小","size",18,56,30);
-        slider(body,"滚动速度","speed",6,100,28);
+        speedBar=slider(body,"滚动速度","speed",6,100,28);
         slider(body,"底板不透明度","opacity",35,100,87);
         widthBar=slider(body,"窗口宽度（屏宽百分比）","width",48,96,80);
         heightBar=slider(body,"窗口高度（dp）","height",100,380,210);
@@ -106,12 +109,14 @@ public class CueActivity extends Activity {
     }
     protected void onResume(){
         super.onResume();
+        speedBar.setProgress(prefs.getInt("speed",28)-6);
+        prefs.registerOnSharedPreferenceChangeListener(speedChanged);
         widthBar.setProgress(prefs.getInt("width",80)-48);
         heightBar.setProgress(prefs.getInt("height",210)-100);
         preview.setActive(true);
         if(awaitingPermission){awaitingPermission=false;if(Settings.canDrawOverlays(this))activate();
             else note.setText("请为「薯角提词器」允许悬浮窗权限，再点开启。");}
     }
-    protected void onPause(){preview.setActive(false);super.onPause();prefs.edit().putString("draft",draft.getText().toString()).apply();}
+    protected void onPause(){prefs.unregisterOnSharedPreferenceChangeListener(speedChanged);preview.setActive(false);super.onPause();prefs.edit().putString("draft",draft.getText().toString()).apply();}
     protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("permission",awaitingPermission);}
 }
