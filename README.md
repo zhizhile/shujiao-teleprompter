@@ -23,6 +23,7 @@
 
 | 版本 | 用法 | 下载 |
 | --- | --- | --- |
+| 1.2 | 在设置页实时预览字号、滚速、底板和窗口宽度 | [1.2 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.2) |
 | 1.1 | 悬浮稿窗，可拖动、收成小球，在系统相机拍摄 | [1.1 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.1) |
 | 1.0 | 早期 Android 版，在提词器内使用前置镜头录像 | [1.0 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.0) |
 

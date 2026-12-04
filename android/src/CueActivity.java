@@ -15,6 +15,7 @@ public class CueActivity extends Activity {
     SharedPreferences prefs;
     EditText draft;
     TextView note;
+    PromptPreview preview;
     Button launch;
     Typeface type;
     boolean awaitingPermission;
@@ -34,7 +35,14 @@ public class CueActivity extends Activity {
         scroll.setBackgroundColor(0xfffff9ea);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(1); body.setPadding(dp(20),dp(20),dp(20),dp(18));
-        scroll.addView(body); setContentView(scroll);
+        scroll.addView(body);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(1);
+        preview = new PromptPreview(this,type,prefs);
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        page.addView(preview,new LinearLayout.LayoutParams(-1,Math.min(dp(170),screenHeight/4)));
+        page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        setContentView(page);
         LinearLayout header = new LinearLayout(this);
         header.setGravity(android.view.Gravity.CENTER_VERTICAL);
         ImageView avatar = new ImageView(this); avatar.setImageResource(R.drawable.shujiao);
@@ -44,6 +52,12 @@ public class CueActivity extends Activity {
         draft = new EditText(this); draft.setTypeface(type); draft.setMinLines(4); draft.setMaxLines(8);
         draft.setText(prefs.getString("draft","大家好，今天想跟你分享一件小事。"));
         body.addView(draft);
+        preview.setScript(draft.getText().toString());
+        draft.addTextChangedListener(new android.text.TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){preview.setScript(s.toString());}
+            public void afterTextChanged(android.text.Editable e){}
+        });
         slider(body,"文字大小","size",18,56,30);
         slider(body,"滚动速度","speed",6,100,28);
         slider(body,"底板不透明度","opacity",35,100,87);
@@ -66,6 +80,8 @@ public class CueActivity extends Activity {
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             public void onProgressChanged(SeekBar b,int p,boolean user){
                 label.setText(title+"  "+(min+p)); prefs.edit().putInt(key,min+p).apply();
+                if("speed".equals(key)){if(user)preview.setPlaying(true);}
+                else preview.applySettings();
             }
             public void onStartTrackingTouch(SeekBar b){} public void onStopTrackingTouch(SeekBar b){}
         });
@@ -85,9 +101,10 @@ public class CueActivity extends Activity {
     }
     protected void onResume(){
         super.onResume();
+        preview.setActive(true);
         if(awaitingPermission){awaitingPermission=false;if(Settings.canDrawOverlays(this))activate();
             else note.setText("请为「薯角提词器」允许悬浮窗权限，再点开启。");}
     }
-    protected void onPause(){super.onPause();prefs.edit().putString("draft",draft.getText().toString()).apply();}
+    protected void onPause(){preview.setActive(false);super.onPause();prefs.edit().putString("draft",draft.getText().toString()).apply();}
     protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putBoolean("permission",awaitingPermission);}
 }
