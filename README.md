@@ -34,6 +34,7 @@
 
 | 版本 | 用法 | 下载 |
 | --- | --- | --- |
+| 1.5.1 | 精简备稿页，实时预览随稿窗高度收放 | [1.5.1 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.5.1) |
 | 1.5 | 直接拍口播或搭配系统相机，支持选画质、切镜头和变焦 | [1.5 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.5) |
 | 1.4 | 在悬浮稿窗里直接调滚速 | [1.4 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.4) |
 | 1.3 | 在相机界面直接拖动稿窗、拉右下角改变宽高 | [1.3 发布页](https://github.com/zhizhile/shujiao-teleprompter/releases/tag/v1.3) |

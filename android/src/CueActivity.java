@@ -38,22 +38,16 @@ public class CueActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(0xfffff9ea);
         LinearLayout body = new LinearLayout(this);
-        body.setOrientation(1); body.setPadding(dp(20),dp(20),dp(20),dp(18));
+        body.setOrientation(1); body.setPadding(dp(20),dp(7),dp(20),dp(18));
         scroll.addView(body);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(1);
         preview = new PromptPreview(this,type,prefs,(width,height)->{
             widthBar.setProgress(width-48);heightBar.setProgress(height-100);
         });
-        int screenHeight = getResources().getDisplayMetrics().heightPixels;
-        page.addView(preview,new LinearLayout.LayoutParams(-1,Math.min(dp(240),screenHeight/3)));
+        page.addView(preview,new LinearLayout.LayoutParams(-1,-2));
         page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(page);
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        ImageView avatar = new ImageView(this); avatar.setImageResource(R.drawable.shujiao);
-        header.addView(avatar,new LinearLayout.LayoutParams(dp(62),dp(62)));
-        header.addView(text("  薯角提词器",32)); body.addView(header);
         body.addView(text("我的口播稿",20));
         draft = new EditText(this); draft.setTypeface(type); draft.setMinLines(4); draft.setMaxLines(8);
         draft.setText(prefs.getString("draft","大家好，今天想跟你分享一件小事。"));
@@ -71,7 +65,7 @@ public class CueActivity extends Activity {
         heightBar=slider(body,"窗口高度（dp）","height",100,380,210);
         Button film=new Button(this);film.setText("直接拍口播");film.setTypeface(type);
         film.setTextColor(-1);film.setBackgroundTintList(ColorStateList.valueOf(0xffa84338));
-        body.addView(film,3);film.setOnClickListener(v->{
+        body.addView(film,2);film.setOnClickListener(v->{
             if(!saveScript())return;
             stopService(new Intent(this,PromptService.class));
             startActivity(new Intent(this,FilmActivity.class));

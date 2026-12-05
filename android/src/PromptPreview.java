@@ -26,12 +26,24 @@ final class PromptPreview extends FrameLayout {
     PromptPreview(Context context, Typeface font, SharedPreferences prefs, OnResize onResize) {
         super(context);
         this.prefs = prefs;
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{0xff9fc4ca, 0xffd8b992, 0xff8bb99f}));
-        ImageView portrait = new ImageView(context);
-        portrait.setImageResource(R.drawable.shujiao);
-        portrait.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        addView(portrait, new LayoutParams(dp(130), -1, Gravity.RIGHT));
+        setBackgroundColor(0xfffff9ea);
+        LinearLayout heading = new LinearLayout(context);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView avatar = new ImageView(context);
+        avatar.setImageResource(R.drawable.shujiao);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(0xffffe0e0);
+        mask.setCornerRadius(dp(9));
+        avatar.setBackground(mask);
+        avatar.setClipToOutline(true);
+        heading.addView(avatar,new LinearLayout.LayoutParams(dp(36),dp(36)));
+        TextView brand = new TextView(context);
+        brand.setText("薯角提词器");brand.setTypeface(font);brand.setTextSize(24);
+        brand.setTextColor(0xff56342d);brand.setPadding(dp(9),0,0,0);
+        heading.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        LayoutParams headingArea = new LayoutParams(-1,dp(52));
+        headingArea.setMargins(dp(18),0,dp(18),0);
+        addView(heading,headingArea);
         reader = new ScrollView(context);
         reader.setVerticalScrollBarEnabled(false);
         words = new TextView(context);
@@ -40,29 +52,35 @@ final class PromptPreview extends FrameLayout {
         words.setPadding(dp(10),dp(4),dp(8),dp(4));
         reader.addView(words);
         window=new FrameLayout(context);
+        GradientDrawable paper=new GradientDrawable();
+        paper.setColor(0xffdac6a8);paper.setCornerRadius(dp(12));
+        window.setBackground(paper);window.setClipToOutline(true);
         window.addView(reader,new LayoutParams(-1,-1));
         ResizeGrip grip=new ResizeGrip(context,new ResizeGrip.Drag(){
             int startWidth,startHeight;
             public void begin(){startWidth=window.getWidth();startHeight=window.getHeight();}
             public void move(float dx,float dy){
-                int w=Math.round((startWidth+dx)*100f/Math.max(1,getWidth()));
-                int h=Math.round((startHeight+dy)*380f/Math.max(1,getHeight()-dp(36)));
+                int w=Math.round((startWidth+dx)*100f/availableWidth());
+                int h=Math.round((startHeight+dy)*380f/previewHeightLimit());
                 onResize.change(ResizeGrip.limit(w,48,96),ResizeGrip.limit(h,100,380));
             }
             public void end(){}
         });
         window.addView(grip,new LayoutParams(dp(42),dp(42),Gravity.RIGHT|Gravity.BOTTOM));
         LayoutParams area=new LayoutParams(-1,dp(100),Gravity.LEFT|Gravity.TOP);
-        area.topMargin=dp(32);addView(window,area);
+        area.leftMargin=dp(18);area.topMargin=dp(52);addView(window,area);
         toggle = new TextView(context);
         toggle.setTypeface(font);
         toggle.setTextSize(16);
         toggle.setTextColor(0xff49332c);
-        toggle.setBackgroundColor(0xfffff9ed);
         toggle.setGravity(Gravity.CENTER);
-        toggle.setText("实时预览 · 暂停");
+        toggle.setText("暂停预览");
+        GradientDrawable toggleBg=new GradientDrawable();
+        toggleBg.setColor(0xfff5e7d5);toggleBg.setCornerRadius(dp(12));
+        toggle.setBackground(toggleBg);
+        toggle.setPadding(dp(12),0,dp(12),0);
         toggle.setOnClickListener(v -> setPlaying(!playing));
-        addView(toggle,new LayoutParams(-1,dp(30),Gravity.TOP));
+        heading.addView(toggle,new LinearLayout.LayoutParams(-2,dp(34)));
         applySettings();
     }
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -75,12 +93,18 @@ final class PromptPreview extends FrameLayout {
         reader.setBackground(bg);
         requestLayout();
     }
+    private int availableWidth(){return Math.max(1,getWidth()-dp(36));}
+    private int previewHeightLimit(){
+        return Math.max(dp(66),Math.min(dp(180),getResources().getDisplayMetrics().heightPixels/3-dp(60)));
+    }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
-        int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);
+        int width=MeasureSpec.getSize(widthSpec);
+        int available=Math.max(1,width-dp(36));
         LayoutParams lp=(LayoutParams)window.getLayoutParams();
-        lp.width=Math.min(w,Math.max(dp(150),w*prefs.getInt("width",80)/100));
-        lp.height=Math.max(1,(h-dp(36))*prefs.getInt("height",210)/380);
-        super.onMeasure(widthSpec,heightSpec);
+        lp.width=Math.min(available,Math.max(dp(130),available*prefs.getInt("width",80)/100));
+        lp.height=Math.max(1,Math.round(previewHeightLimit()*prefs.getInt("height",210)/380f));
+        int measured=resolveSize(dp(58)+lp.height,heightSpec);
+        super.onMeasure(widthSpec,MeasureSpec.makeMeasureSpec(measured,MeasureSpec.EXACTLY));
     }
     void setScript(String input){
         String next=input.trim();
@@ -95,7 +119,7 @@ final class PromptPreview extends FrameLayout {
     }
     void setPlaying(boolean enabled){
         playing=enabled;
-        toggle.setText(enabled?"实时预览 · 暂停":"实时预览 · 继续");
+        toggle.setText(enabled?"暂停预览":"继续预览");
         schedule();
     }
     void setActive(boolean enabled){active=enabled;schedule();}
